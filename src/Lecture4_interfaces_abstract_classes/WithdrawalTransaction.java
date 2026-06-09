@@ -19,12 +19,13 @@ public class WithdrawalTransaction extends BaseTransaction {
 
     // Method to reverse the transaction
     public boolean reverse() {
-        return true;
+        // A withdrawal reversal is valid only for positive withdrawal amounts.
+        return getAmount() > 0;
     } // return true if reversal was successful
 
     // Method to print a transaction receipt or details
     public void printTransactionDetails() {
-        System.out.println("Deposit Trasaction: " + this.toString());
+        System.out.println("Withdrawal Transaction: " + this.toString());
     }
 
     /*
