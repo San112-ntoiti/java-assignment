@@ -19,8 +19,13 @@ public class WithdrawalTransaction extends BaseTransaction {
 
     // Method to reverse the transaction
     public boolean reverse() {
-        // A withdrawal reversal is valid only for positive withdrawal amounts.
-        return getAmount() > 0;
+        // Restore the previous balance on the account this transaction was applied to
+        if (lastAppliedAccount == null) return false;
+        lastAppliedAccount.setBalance(previousBalance);
+        // clear recorded state
+        lastAppliedAccount = null;
+        previousBalance = 0;
+        return true;
     } // return true if reversal was successful
 
     // Method to print a transaction receipt or details
@@ -29,13 +34,53 @@ public class WithdrawalTransaction extends BaseTransaction {
     }
 
     /*
-    Oportunity for assignment: implementing different form of withdrawal
+    implementing different form of withdrawal
      */
-    public void apply(BankAccount ba) {
+    private BankAccount lastAppliedAccount = null;
+    private double previousBalance = 0.0;
+
+    // Standard apply that throws if insufficient funds
+    public void apply(BankAccount ba) throws InsufficientFundsException {
         double curr_balance = ba.getBalance();
-        if (curr_balance > getAmount()) {
-            double new_balance = curr_balance - getAmount();
-            ba.setBalance(new_balance);
+        previousBalance = curr_balance;
+        if (curr_balance >= getAmount()) {
+            ba.setBalance(curr_balance - getAmount());
+            lastAppliedAccount = ba;
+        } else {
+            // do not modify account here, signal the problem
+            lastAppliedAccount = ba;
+            throw new InsufficientFundsException("Insufficient funds: needed " + getAmount() + ", available " + curr_balance);
+        }
+    }
+
+    /**
+     * Overloaded apply: attempt to withdraw available balance when there are insufficient funds.
+     * Uses try/catch/finally to demonstrate exception handling and records any amount not withdrawn.
+     */
+    public void apply(BankAccount ba, boolean withdrawAvailable) {
+        double notWithdrawn = 0.0;
+        try {
+            double curr_balance = ba.getBalance();
+            previousBalance = curr_balance;
+            if (curr_balance >= getAmount()) {
+                ba.setBalance(curr_balance - getAmount());
+                lastAppliedAccount = ba;
+                System.out.println("Withdrawal successful: " + getAmount());
+            } else if (curr_balance > 0) {
+                // withdraw what is available and record remainder
+                notWithdrawn = getAmount() - curr_balance;
+                ba.setBalance(0);
+                lastAppliedAccount = ba;
+                throw new InsufficientFundsException("Partial withdrawal: withdrew " + curr_balance + ", not withdrawn " + notWithdrawn);
+            } else {
+                throw new InsufficientFundsException("No funds available");
+            }
+        } catch (InsufficientFundsException e) {
+            System.out.println("Handled InsufficientFundsException: " + e.getMessage());
+        } finally {
+            if (notWithdrawn > 0) {
+                System.out.println("Amount not withdrawn: " + notWithdrawn);
+            }
         }
     }
 

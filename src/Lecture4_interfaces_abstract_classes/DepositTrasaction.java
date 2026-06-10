@@ -22,7 +22,7 @@ public class DepositTrasaction extends BaseTransaction {
         System.out.println("Deposit Trasaction: "+this.toString());
     }
 
-    public void apply(BankAccount ba){
+    public void apply(BankAccount ba) throws InsufficientFundsException{
         double curr_balance = ba.getBalance();
         double new_balance = curr_balance + getAmount();
         ba.setBalance(new_balance);

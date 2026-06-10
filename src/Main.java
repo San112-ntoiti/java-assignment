@@ -147,10 +147,46 @@ public class Main {
     public static void main(String[] args) {
         // This is the client code
         // Uncomment the following lines to test the class which you would like to test
-
         // testTransaction1()
         // testTransaction2()
         // testTransaction3()
         // testTransaction4()
+
+        // New tests for Lecture4 interfaces and transactions
+        testLecture4();
+    }
+
+    public static void testLecture4() {
+        System.out.println("\n--- Lecture4 Transaction Tests ---\n");
+        Lecture4_interfaces_abstract_classes.BankAccount acct = new Lecture4_interfaces_abstract_classes.BankAccount(500.0);
+        Lecture4_interfaces_abstract_classes.DepositTrasaction deposit = new Lecture4_interfaces_abstract_classes.DepositTrasaction(200, new GregorianCalendar());
+        Lecture4_interfaces_abstract_classes.WithdrawalTransaction withdraw = new Lecture4_interfaces_abstract_classes.WithdrawalTransaction(800, new GregorianCalendar());
+
+        // Apply deposit using base type reference
+        Lecture4_interfaces_abstract_classes.BaseTransaction baseRef = deposit;
+        try {
+            baseRef.apply(acct);
+        } catch (Exception e) {
+            System.out.println("Exception when applying base transaction: " + e.getMessage());
+        }
+        baseRef.printTransactionDetails();
+
+        System.out.println("Balance after deposit: " + acct.getBalance());
+
+        // Try standard withdrawal that should throw
+        try {
+            withdraw.apply(acct);
+        } catch (Exception e) {
+            System.out.println("Exception on withdraw: " + e.getMessage());
+        }
+        System.out.println("Balance after attempted withdraw: " + acct.getBalance());
+
+        // Use overloaded apply to withdraw available balance and handle partially
+        withdraw.apply(acct, true);
+        System.out.println("Balance after apply(acct, true): " + acct.getBalance());
+
+        // Reverse the withdrawal (restores previous balance recorded when apply ran)
+        boolean reversed = withdraw.reverse();
+        System.out.println("Reverse performed: " + reversed + ", Balance now: " + acct.getBalance());
     }
 }

@@ -4,7 +4,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Calendar;
 
-public abstract class BaseTransaction implements TransactionInterface {
+public class BaseTransaction implements TransactionInterface {
     private final int amount;
     private final Calendar date;
     private final String transactionID;
@@ -45,7 +45,17 @@ public abstract class BaseTransaction implements TransactionInterface {
     public String getTransactionID(){
         return  transactionID;
     }
+
     // Method to print a transaction receipt or details
-    public abstract void printTransactionDetails();
-    public abstract void apply(BankAccount ba);
+    public void printTransactionDetails(){
+        System.out.println("Transaction ID: " + getTransactionID() + " | Amount: " + getAmount() + " | Date: " + getDate().getTime());
+    }
+
+    /**
+     * Generic apply implementation for the base transaction.
+     * This is intentionally minimal and differs from Deposit/Withdrawal.
+     */
+    public void apply(BankAccount ba) throws InsufficientFundsException{
+        System.out.println("Applying BaseTransaction (no-op) to account. Current balance: " + ba.getBalance());
+    }
 }
